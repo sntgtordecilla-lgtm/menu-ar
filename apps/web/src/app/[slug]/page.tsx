@@ -1,4 +1,8 @@
-import { formatARS, RestaurantMenuSchema } from '@menu-ar/shared';
+import {
+  formatARS,
+  RestaurantMenuSchema,
+  type RestaurantMenu,
+} from '@menu-ar/shared';
 import { notFound } from 'next/navigation';
 import { TartaArModal } from '../../components/tarta-ar-modal';
 
@@ -8,21 +12,72 @@ interface MenuPageProps {
   params: { slug: string };
 }
 
+function getFallbackMenu(slug: string): RestaurantMenu {
+  return {
+    restaurant: {
+      slug,
+      name: 'Restaurante AR',
+      timezone: 'America/Argentina/Buenos_Aires',
+      brand: {
+        primaryColor: '#D97706',
+        secondaryColor: '#1F2937',
+        tagline: 'Sabor argentino y experiencia WebAR',
+      },
+      tipOptions: {
+        enabled: true,
+        defaultPercentage: 10,
+        optionsPercentages: [5, 10, 15],
+      },
+      openHours: null,
+    },
+    categories: [
+      {
+        id: '39a2bb70-09be-4c7a-9191-716a40da6d76',
+        name: 'Tartas',
+        position: 1,
+        items: [
+          {
+            id: '76b6d38e-f335-40cd-a6fd-265a791057f4',
+            name: 'Tarta de frutilla',
+            description: 'Con crema pastelera',
+            priceCents: 850000,
+            allergens: ['gluten', 'lácteos'],
+            modelUrlGlb: '/models/tarta.glb',
+            modelUrlUsdz: '/models/tarta.usdz',
+            arEnabled: true,
+          },
+        ],
+      },
+    ],
+  };
+}
+
 async function loadMenu(slug: string) {
-  const apiUrl = (process.env.API_URL ?? 'http://localhost:3000').replace(
-    /\/+$/,
-    '',
-  );
-  const response = await fetch(
-    `${apiUrl}/restaurants/${encodeURIComponent(slug)}/menu`,
-    { cache: 'no-store' },
-  );
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? process.env.API_URL;
+  if (!apiUrl) {
+    console.warn('API_URL is not configured; serving the local sample menu.');
+    return getFallbackMenu(slug);
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(
+      `${apiUrl.replace(/\/+$/, '')}/restaurants/${encodeURIComponent(slug)}/menu`,
+      { cache: 'no-store', signal: AbortSignal.timeout(5000) },
+    );
+  } catch (error) {
+    console.warn('Menu API is unavailable; serving the local sample menu.', error);
+    return getFallbackMenu(slug);
+  }
 
   if (response.status === 404) {
     notFound();
   }
   if (!response.ok) {
-    throw new Error(`La API respondió con el estado ${response.status}.`);
+    console.warn(
+      `Menu API responded with ${response.status}; serving the local sample menu.`,
+    );
+    return getFallbackMenu(slug);
   }
 
   return RestaurantMenuSchema.parse(await response.json());
@@ -135,12 +190,16 @@ export default async function MenuPage({ params }: MenuPageProps) {
                             Alérgenos: {item.allergens.join(', ')}
                           </p>
                         )}
-                        {item.name
+                        {(item.arEnabled ??
+                          item.name
                           .normalize('NFD')
                           .replace(/\p{Diacritic}/gu, '')
                           .toLocaleLowerCase('es-AR')
-                          .includes('tarta') && (
-                            <TartaArModal />
+                          .includes('tarta')) && (
+                          <TartaArModal
+                            modelUrlGlb={item.modelUrlGlb}
+                            modelUrlUsdz={item.modelUrlUsdz}
+                          />
                         )}
                       </li>
                     ))}

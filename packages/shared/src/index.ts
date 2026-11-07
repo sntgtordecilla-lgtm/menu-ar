@@ -26,6 +26,9 @@ export const MenuItemSchema = z.object({
   description: z.string().nullable(),
   priceCents: z.number().int().nonnegative(),
   allergens: z.array(z.string()).nullable(),
+  modelUrlGlb: z.string().optional(),
+  modelUrlUsdz: z.string().optional(),
+  arEnabled: z.boolean().optional(),
 });
 
 export const MenuCategorySchema = z.object({

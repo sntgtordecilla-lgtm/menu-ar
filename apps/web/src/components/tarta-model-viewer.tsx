@@ -3,14 +3,18 @@
 import '@google/model-viewer';
 
 export default function TartaModelViewer({
+  src,
+  iosSrc,
   onError,
 }: {
+  src: string;
+  iosSrc: string;
   onError: () => void;
 }) {
   return (
     <model-viewer
-      src="/models/tarta.glb"
-      ios-src="/models/tarta.usdz"
+      src={src}
+      ios-src={iosSrc}
       ar
       ar-modes="webxr scene-viewer quick-look"
       ar-scale="fixed"

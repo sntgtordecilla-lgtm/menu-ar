@@ -13,7 +13,13 @@ const TartaModelViewer = dynamic(() => import('./tarta-model-viewer'), {
   ),
 });
 
-export function TartaArModal() {
+export function TartaArModal({
+  modelUrlGlb = '/models/tarta.glb',
+  modelUrlUsdz = '/models/tarta.usdz',
+}: {
+  modelUrlGlb?: string;
+  modelUrlUsdz?: string;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [modelError, setModelError] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -89,7 +95,11 @@ export function TartaArModal() {
                   de nuevo.
                 </div>
               ) : (
-                <TartaModelViewer onError={() => setModelError(true)} />
+                <TartaModelViewer
+                  src={modelUrlGlb}
+                  iosSrc={modelUrlUsdz}
+                  onError={() => setModelError(true)}
+                />
               )}
 
               <p className="shrink-0 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 text-center text-xs leading-5 text-stone-600 sm:px-7 sm:pb-6">

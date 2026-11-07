@@ -23,6 +23,10 @@ API_URL=http://localhost:3000
 RESTAURANT_SLUG=restaurante-ar
 ```
 
+En Vercel, configurá `API_URL` o `NEXT_PUBLIC_API_URL` con la URL pública de la
+API. Si ninguna está configurada o la API no responde, la web muestra un menú
+local de prueba con la tarta 3D para validar la experiencia WebAR.
+
 Iniciá Next.js con `pnpm --filter "@menu-ar/web" run dev -- --port 3001` para
 evitar conflictos con el puerto predeterminado de la API. El menú está
 disponible en `/restaurante-ar` (o en la ruta indicada por `RESTAURANT_SLUG`).
